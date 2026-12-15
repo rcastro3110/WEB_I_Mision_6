@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
-import { criaturas } from "@/lib/datos";
+import { criaturas, obtenerCriaturas } from "@/lib/datos";
 import { criaturaSchema } from "@/lib/esquemas";
 import { crearSlug } from "@/lib/slug";
+
+// GET /api/criaturas → todas las criaturas
+export async function GET() {
+  const lista = await obtenerCriaturas();
+  return NextResponse.json(lista);
+}
 
 // POST /api/criaturas → añade una criatura (lo usa FormularioCriatura)
 export async function POST(request) {
@@ -27,14 +33,14 @@ export async function POST(request) {
   const slug = crearSlug(nombre);
   const juegoSlug = crearSlug(juego);
 
-  // Una criatura repetida en el mismo juego también es una petición no válida
+  // 409 Conflict: los datos son válidos, pero chocan con una criatura que ya existe
   const repetida = criaturas.some(
     (c) => c.slug === slug && c.juegoSlug === juegoSlug
   );
   if (repetida) {
     return NextResponse.json(
       { error: "Esa criatura ya existe en ese juego" },
-      { status: 400 }
+      { status: 409 }
     );
   }
 

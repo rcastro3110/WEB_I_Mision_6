@@ -4,13 +4,13 @@ import { buscarCriatura } from "@/lib/datos";
 
 export async function generateMetadata({ params }) {
   const { juego, criatura } = await params;
-  const encontrada = buscarCriatura(juego, criatura);
+  const encontrada = await buscarCriatura(juego, criatura);
   return { title: encontrada ? `${encontrada.nombre} · Bestiario` : "Criatura no encontrada" };
 }
 
 export default async function CriaturaPage({ params }) {
   const { juego, criatura } = await params;
-  const encontrada = buscarCriatura(juego, criatura);
+  const encontrada = await buscarCriatura(juego, criatura);
 
   if (!encontrada) {
     notFound();

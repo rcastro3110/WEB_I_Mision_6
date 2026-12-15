@@ -4,13 +4,13 @@ import { criaturasDeJuego } from "@/lib/datos";
 
 export async function generateMetadata({ params }) {
   const { juego } = await params;
-  const lista = criaturasDeJuego(juego);
+  const lista = await criaturasDeJuego(juego);
   return { title: lista.length > 0 ? `${lista[0].juego} · Bestiario` : "Juego no encontrado" };
 }
 
 export default async function JuegoPage({ params }) {
   const { juego } = await params;
-  const lista = criaturasDeJuego(juego);
+  const lista = await criaturasDeJuego(juego);
 
   if (lista.length === 0) {
     notFound();

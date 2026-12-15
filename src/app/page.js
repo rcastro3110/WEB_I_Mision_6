@@ -4,8 +4,8 @@ import { obtenerJuegos } from "@/lib/datos";
 // Se genera en cada visita para que salgan los juegos añadidos con el formulario
 export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const juegos = obtenerJuegos();
+export default async function Home() {
+  const juegos = await obtenerJuegos();
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
