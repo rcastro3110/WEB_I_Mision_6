@@ -7,6 +7,7 @@ Web para guardar las criaturas que te has encontrado en distintos juegos. Cada j
 - Next.js 16 (App Router) con JavaScript y JSX
 - React 19
 - Tailwind CSS v4
+- Zod 4 para validar los datos de una criatura
 
 ## Qué tiene la página
 
@@ -16,31 +17,45 @@ Web para guardar las criaturas que te has encontrado en distintos juegos. Cada j
 - Formulario para añadir una criatura nueva.
 - Página 404 propia y pantalla de error.
 
+## Cómo probarlo
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # comprobar que compila
+npm run lint
+```
+
+Recorrido: en la portada elige un juego, entra en una criatura y vuelve. Después ve a «Nueva criatura», envía el formulario vacío para ver los errores y luego uno correcto: te lleva a la ficha nueva. Prueba también una URL que no existe, como `/juegos/no-existe`, para ver el 404 propio.
+
+URL de producción: [Rellena: enlace de Vercel, si lo despliegas]
+
 ## Estructura de rutas
 
 ```
 src/app/
-├── layout.jsx                      layout raíz con el menú
-├── page.jsx                        / → lista de juegos
-├── not-found.jsx                   404 propio
-├── nueva/page.jsx                  /nueva → formulario
-├── juegos/
-│   ├── error.jsx                   pantalla de error de esta sección
-│   └── [juego]/
-│       ├── layout.jsx              layout anidado
-│       ├── page.jsx                /juegos/[juego] → criaturas del juego
-│       └── [criatura]/page.jsx     /juegos/[juego]/[criatura] → ficha
-└── api/criaturas/route.js          API (GET y POST)
+├── layout.js                       layout raíz con el menú
+├── page.js                         / → lista de juegos
+├── error.js                        pantalla de error con botón de reintento
+├── not-found.js                    404 propio
+├── nueva/page.js                   /nueva → formulario
+├── juegos/[juego]/
+│   ├── layout.js                   layout anidado
+│   ├── page.js                     /juegos/[juego] → criaturas del juego
+│   └── [criatura]/page.js          /juegos/[juego]/[criatura] → ficha
+└── api/criaturas/route.js          API (POST)
 src/components/FormularioCriatura.jsx
-src/lib/datos.js                    datos en memoria
+src/lib/datos.js                    datos en memoria y funciones para leerlos
+src/lib/esquemas.js                 esquema Zod de una criatura
+src/lib/slug.js                     convierte un nombre en slug para la URL
 ```
 
 ## Server Components y Client Components
 
-- Todo es Server Component por defecto: las páginas leen los datos directamente en el servidor.
-- Solo hay dos ficheros con `'use client'`:
+- Todo es Server Component por defecto: las páginas leen los datos directamente de `lib/datos.js` en el servidor, sin llamar a la propia API.
+- Solo hay dos ficheros con `'use client'`, cada uno con un comentario que lo justifica:
   - `FormularioCriatura.jsx`: usa `useState`, un manejador `onSubmit` y `useRouter`, que no funcionan en el servidor.
-  - `error.jsx`: Next exige que sea Client Component y lleva un botón con `onClick`.
+  - `error.js`: Next exige que sea Client Component y lleva un botón con `onClick`.
 - `'use client'` está en el componente más pequeño posible, no en el layout ni en las páginas.
 
 ## API propia (Route Handler)
@@ -49,23 +64,21 @@ src/lib/datos.js                    datos en memoria
 
 | Método | Qué hace | Códigos |
 |---|---|---|
-| GET | Devuelve la lista de criaturas | 200 |
-| POST | Añade una criatura | 201 si se crea, 400 si faltan datos, 409 si esa criatura ya existe en ese juego |
+| POST | Añade una criatura | 201 si se crea, 400 si el JSON está roto o los datos no pasan el esquema Zod, 409 si esa criatura ya existe en ese juego |
 
-El formulario consume el POST con `fetch` desde el propio proyecto.
+Solo hay `POST` porque es lo único que usa la app: el formulario lo consume con `fetch`. Cualquier otro método devuelve 405. El mismo esquema de `lib/esquemas.js` valida el formulario en el cliente y la petición en el servidor con `safeParse`.
 
 ## Manejo de errores
 
-- `notFound()` y `not-found.jsx` cuando el juego o la criatura de la URL no existen.
-- `error.jsx` para los fallos al pintar las rutas de `juegos/`.
-- Se comprueba `respuesta.ok` en el formulario y se muestra el error de la API.
+- `notFound()` y `not-found.js` cuando el juego o la criatura de la URL no existen (responde 404).
+- `error.js` en la raíz para cualquier fallo al pintar una página, con botón de reintento.
+- El formulario comprueba `respuesta.ok`, muestra el error de la API y controla el fallo de red con `try/catch`. El botón se desactiva solo mientras se envía.
 
-## Decisiones
+## Autopsia
 
+- **Sin `loading.js`.** Un `loading` que envolviera la ficha haría que el «no encontrado» respondiera con estado 200 en vez de 404. Alternativa descartada: poner `loading.js` y mover el listado a un grupo de rutas `(listado)`; para unos datos en memoria que cargan al instante no compensaba.
+- **Datos en memoria en `globalThis`.** Así la API y las páginas comparten la misma lista. Se pierde al reiniciar el servidor (y en Vercel cada instancia tiene la suya). Alternativa descartada: una base de datos, que queda fuera del temario.
 - La portada usa `export const dynamic = "force-dynamic"` para que se regenere en cada visita; si no, Next la generaría una sola vez al hacer el build y no mostraría los juegos nuevos.
-- No hay `loading.jsx`: un `loading` en `juegos/` haría que la página de «no encontrado» respondiera con estado 200 en vez de 404.
-- Los datos viven en un array en memoria guardado en `globalThis`, para que la API y las páginas compartan la misma lista. Se pierde al reiniciar el servidor; en una app real habría una base de datos.
-
 ## Uso de IA
 
 He trabajado **a mano, con Claude como consultora** (no he usado un agente de código). Claude me explicó cada paso y me dio el código, y yo lo copié, lo probé en el navegador y lo corregí.

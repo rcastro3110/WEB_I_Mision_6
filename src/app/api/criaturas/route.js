@@ -1,23 +1,9 @@
 import { NextResponse } from "next/server";
 import { criaturas } from "@/lib/datos";
+import { criaturaSchema } from "@/lib/esquemas";
+import { crearSlug } from "@/lib/slug";
 
-
-// Convierte "Mi Criatura Ñu" en "mi-criatura-nu" (para la URL)
-function crearSlug(texto) {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-export async function GET(){
-    return NextResponse.json(criaturas);
-}
-
-// POST /api/criaturas → añade una criatura
+// POST /api/criaturas → añade una criatura (lo usa FormularioCriatura)
 export async function POST(request) {
   let body;
   try {
@@ -26,14 +12,16 @@ export async function POST(request) {
     return NextResponse.json({ error: "JSON no válido" }, { status: 400 });
   }
 
-  const nombre = String(body.nombre ?? "").trim();
-  const juego = String(body.juego ?? "").trim();
-  const descripcion = String(body.descripcion ?? "").trim();
-
-  if (!nombre || !juego || !descripcion) {
-    return NextResponse.json({ error: "Faltan datos" }, { status: 400 });
+  // safeParse también rechaza null, objetos y números en lugar de texto
+  const resultado = criaturaSchema.safeParse(body);
+  if (!resultado.success) {
+    return NextResponse.json(
+      { error: resultado.error.issues[0].message },
+      { status: 400 }
+    );
   }
 
+  const { nombre, juego, descripcion } = resultado.data;
   const slug = crearSlug(nombre);
   const juegoSlug = crearSlug(juego);
 

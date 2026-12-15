@@ -32,3 +32,20 @@ globalThis.__criaturas ??= [
 ];
 
 export const criaturas = globalThis.__criaturas;
+
+// Lista de juegos sin repetir, con cuántas criaturas tiene cada uno
+export function obtenerJuegos() {
+  const porSlug = criaturas.reduce((acc, c) => {
+    const actual = acc[c.juegoSlug] ?? { slug: c.juegoSlug, nombre: c.juego, total: 0 };
+    return { ...acc, [c.juegoSlug]: { ...actual, total: actual.total + 1 } };
+  }, {});
+  return Object.values(porSlug);
+}
+
+export function criaturasDeJuego(juegoSlug) {
+  return criaturas.filter((c) => c.juegoSlug === juegoSlug);
+}
+
+export function buscarCriatura(juegoSlug, slug) {
+  return criaturas.find((c) => c.juegoSlug === juegoSlug && c.slug === slug);
+}
