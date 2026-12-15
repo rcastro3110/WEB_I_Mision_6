@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { criaturas } from "../../../lib/datos";
+import { criaturas } from "@/lib/datos";
 
 export default async function JuegoPage({ params }) {
   const { juego } = await params;
