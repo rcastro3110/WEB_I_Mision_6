@@ -24,10 +24,10 @@ export default async function JuegoPage({ params }) {
           <li key={c.slug}>
             <Link
               href={`/juegos/${juego}/${c.slug}`}
-              className="block h-full rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-600"
+              className="block h-full rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
             >
-              <span className="text-lg font-semibold">{c.nombre}</span>
-              <span className="mt-1 line-clamp-2 block text-sm text-slate-600">
+              <span className="block text-lg font-semibold">{c.nombre}</span>
+              <span className="mt-1 block text-sm text-slate-600">
                 {c.descripcion}
               </span>
             </Link>

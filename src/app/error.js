@@ -1,6 +1,6 @@
 "use client"; // Next exige que error.js sea Client Component, y el botón usa onClick
 
-export default function Error({ retry }) {
+export default function Error({ reset }) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -9,8 +9,8 @@ export default function Error({ retry }) {
         </h1>
         <p className="mt-2">No hemos podido cargar esta página del bestiario.</p>
         <button
-          onClick={() => retry()}
-          className="mt-4 cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          onClick={reset}
+          className="mt-4 cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
         >
           Reintentar
         </button>

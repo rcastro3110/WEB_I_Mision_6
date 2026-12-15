@@ -21,7 +21,7 @@ export default function Home() {
             <li key={j.slug}>
               <Link
                 href={`/juegos/${j.slug}`}
-                className="block rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="block rounded-xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
               >
                 <span className="text-lg font-semibold">{j.nombre}</span>
                 <span className="mt-1 block text-sm text-slate-600">
