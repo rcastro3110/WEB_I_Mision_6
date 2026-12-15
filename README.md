@@ -36,10 +36,10 @@ src/lib/slug.js                     convierte un nombre en slug para la URL
 
 Usé Claude como guía paso a paso, a mano y sin agente de código. Le pedí que me explicara los conceptos de la unidad (rutas, Server y Client Components, Route Handlers) y que me diera el código por pasos pequeños. La idea, la estructura por juegos y los datos los decidí yo.
 
-Prompts reales:
-- "Vamos a buscar una idea mejor no? Un poco mas original"
-- "pero decimos que hay tab por juego y luego sub criaturas?? o es mas complicado?"
-- "Hay que verificar q no se repitan o eso no tiene nada que ver con el proyeccto? En plan q seria extra?"
+Prompts que usé (resumidos y redactados de nuevo; el sentido es el de lo que pedí):
+- «Busquemos una idea de proyecto más original que la del ejemplo de clase.»
+- «¿Tiene sentido organizar la web con una página por juego y, dentro, sus criaturas, o complica demasiado el proyecto?»
+- «¿Hace falta comprobar que no se repitan criaturas, o eso es un extra que no pide el enunciado?»
 
 Cómo verifiqué lo generado: probé cada paso en el navegador antes de seguir, comprobé el POST de la API desde la consola del navegador (que devolvía 201 y la criatura aparecía en `/api/criaturas`), forcé un `throw` en la ficha para ver la pantalla de `error.jsx`, y ejecuté `npm run build` hasta que compiló sin errores. En la tabla de rutas del build vi que la portada salía como estática y añadí `force-dynamic`. También usé `console.log(await params)` para encontrar por qué un nombre de carpeta no coincidía con el código.
 
